@@ -22,6 +22,7 @@
     });
     topo.addTo(map);
     L.control.layers({ '地図': topo, '衛星写真': sat }, null, { position: 'topright' }).addTo(map);
+    if (C.mapGuard) C.mapGuard(el, map);
     map.on('click', function () { map.scrollWheelZoom.enable(); });
     map.on('mouseout', function () { map.scrollWheelZoom.disable(); });
     return map;

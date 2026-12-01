@@ -37,9 +37,9 @@
   function initTone() {
     var q = null;
     try { q = new URLSearchParams(location.search).get('tone'); } catch (e) {}
-    var t = (q && toneKeys.indexOf(q) >= 0) ? q : C.store.get('moroccoTone');
-    if (toneKeys.indexOf(t) < 0) t = toneKeys.indexOf('travelogue') >= 0 ? 'travelogue' : toneKeys[0];
-    if (q && toneKeys.indexOf(q) >= 0) C.store.set('moroccoTone', q);
+    var t = (q && toneKeys.indexOf(q) >= 0) ? q : C.store.get('moroccoTone2');
+    if (toneKeys.indexOf(t) < 0) t = toneKeys.indexOf('funny') >= 0 ? 'funny' : toneKeys[0];
+    if (q && toneKeys.indexOf(q) >= 0) C.store.set('moroccoTone2', q);
     return t;
   }
   C.tone = initTone();
@@ -60,7 +60,7 @@
   };
   C.setTone = function (k) {
     if (toneKeys.indexOf(k) < 0 || k === C.tone) return;
-    C.tone = k; C.store.set('moroccoTone', k);
+    C.tone = k; C.store.set('moroccoTone2', k);
     var sel = C.$('#toneSel'); if (sel) sel.value = k;
     var apply = function () {
       bindings.forEach(function (f) { f(); });
@@ -174,6 +174,8 @@
   };
 
   /* ---------- Live Photo playback ---------- */
+  /* single place for the Live Photo video path (site/video/<id>.mp4) */
+  C.videoSrc = function (id) { return 'video/' + id + '.mp4'; };
   var cur = null;
   C.stopLive = function () {
     if (!cur) return;
@@ -187,7 +189,7 @@
     var v = document.createElement('video');
     v.muted = true; v.setAttribute('muted', ''); v.playsInline = true; v.setAttribute('playsinline', '');
     v.preload = 'none'; v.className = 'lv'; v.disablePictureInPicture = true;
-    v.src = '../photos/' + id + '.MP4';
+    v.src = C.videoSrc(id);
     var me = { v: v, host: host }; cur = me;
     v.addEventListener('playing', function () { if (cur === me) v.classList.add('on'); });
     v.addEventListener('ended', function () { if (cur === me) C.stopLive(); });
@@ -217,7 +219,11 @@
       timer = setTimeout(function () { h._suppress = true; C.playLive(h, h.dataset.id); }, 350);
     }, { passive: true });
     ['touchend', 'touchmove', 'touchcancel'].forEach(function (n) {
-      document.addEventListener(n, function () { clearTimeout(timer); }, { passive: true });
+      document.addEventListener(n, function (e) {
+        clearTimeout(timer);
+        /* a long-press swallows the click that follows; never let the flag linger and eat a later tap */
+        if (n !== 'touchmove') { var h = e.target.closest && e.target.closest('.ph.is-live'); if (h && h._suppress) setTimeout(function () { h._suppress = false; }, 450); }
+      }, { passive: true });
     });
     document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.ph.is-live') && !canHover) e.preventDefault(); });
   })();
@@ -268,5 +274,5 @@
     if (C.story) return;
     host.insertBefore(C.el('div', { class: 'notice', text: 'story.js 未生成 — 文章データがまだありません。写真と地図のみ表示しています。' }), ref ? ref.nextSibling : host.firstChild);
   };
-  C.init = function (page, overHero) { C.header(page, overHero); C.footer(); };
+  C.init = function (page, overHero) { C.header(page, overHero); C.footer(); if (C.mobile) C.mobile(page); };
 })();

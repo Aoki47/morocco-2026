@@ -10,6 +10,8 @@ THUMB = os.path.join(SITE, 'img', 'thumb')
 LARGE = os.path.join(SITE, 'img', 'large')
 DATA = os.path.join(SITE, 'data')
 SHEETS = os.path.join(HERE, 'sheets')
+EXCLUDE = os.path.join(HERE, 'exclude.json')
+EXCLUDED = json.load(open(EXCLUDE, encoding='utf-8')) if os.path.exists(EXCLUDE) else {}
 
 PLACES = {
  'doha': ('ドーハ', 25.26, 51.61),
@@ -62,7 +64,7 @@ def process(fn):
         pass
     im = ImageOps.exif_transpose(im).convert('RGB')
     w, h = im.size
-    for d, edge, q in ((THUMB, 640, 78), (LARGE, 2000, 82)):
+    for d, edge, q in ((THUMB, 640, 78), (LARGE, 1800, 80)):
         out = os.path.join(d, base + '.jpg')
         if os.path.exists(out):
             continue
@@ -103,7 +105,12 @@ def sheets(photos):
 def main():
     for d in (THUMB, LARGE, DATA, SHEETS):
         os.makedirs(d, exist_ok=True)
-    fns = sorted(f for f in os.listdir(SRC) if f.upper().endswith('.JPG'))
+    fns = sorted(f for f in os.listdir(SRC) if f.upper().endswith('.JPG') and os.path.splitext(f)[0] not in EXCLUDED)
+    for d in (THUMB, LARGE):  # remove images of excluded (near-duplicate) photos
+        for ex_id in EXCLUDED:
+            fp = os.path.join(d, ex_id + '.jpg')
+            if os.path.exists(fp):
+                os.remove(fp)
     res, fails = [], []
     with ProcessPoolExecutor() as ex:
         futs = {f: ex.submit(process, f) for f in fns}

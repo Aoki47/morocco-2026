@@ -7,25 +7,39 @@
 |---|---|
 | `index.html` | ヒーロー（`STORY.heroImage`）、プロローグ、全行程地図（GPS から引いたルート＋日別ピン）、10日分のカード、旅の数字、ベストショット（`STORY.bestShots`）、エピローグ |
 | `day.html?d=1..10` | その日のヒーロー、ミニ地図、文体別の本文（`inline` 写真を段落の間に挟む）、その日の全写真、前日／翌日へのナビ |
-| `gallery.html` | 全680枚。Day・場所・LIVE で絞り込める |
+| `gallery.html` | 全559枚（同構図の重複121枚を除外済み）。Day・場所・LIVE で絞り込める |
 
 共通機能:
-- 文体セレクトは 面白おかしい／シリアス／旅行記風／沢木耕太郎風／ハードボイルド／関西弁 の6種類。選んだものは `localStorage` の `moroccoTone` に保存される。`?tone=kansai` のように URL でも指定できる。
+- 文体セレクトは 面白おかしい／シリアス／旅行記風／沢木耕太郎風／ハードボイルド／関西弁 の6種類。選んだものは `localStorage` の `moroccoTone2` に保存（既定は funny）される。`?tone=kansai` のように URL でも指定できる。
 - ライトボックスは ←→ キー、スワイプ、Esc に対応。
-- Live Photo は、PC ではホバー、スマホでは長押しか LIVE バッジのタップで `../photos/IMG_xxxx.MP4` を再生する。
+- Live Photo は、PC ではホバー、スマホでは長押しか LIVE バッジのタップで `video/IMG_xxxx.mp4`（`site/video/` 内の圧縮コピー）を再生する。パスは `common.js` の `C.videoSrc(id)` 1か所で管理。動画が無い／読み込み失敗の場合は静止画のまま（`error` で静かにフォールバック）。
+
+## スマホ UI（幅 ≤ 768px。URL はPCと同じ、レスポンシブ。≥1024px は従来どおり）
+- 上部ヘッダーは非表示。細いタイトルバー（`.mbar`、スクロールダウンで隠れ、アップで再表示）。日ページでは日名を表示し、上端に本文の進捗バー（`.mprog`）。
+- 下部固定タブバー（Top / Days / Map / Gallery / 文体、safe-area 対応、タップ領域 ≥ 48px）。Days はボトムシートで10日分（サムネ・Day N・日付・タイトル）、文体はボトムシートの大きなラジオ一覧（現在値をハイライト、選択で `moroccoTone2` に保存して閉じる）。シートは背景タップ／下スワイプ／Esc で閉じる。実装は `mobile.js`、スタイルは `mobile.css`。
+- index: ヒーロー 100svh、日別カードは横スクロールのスナップ式カルーセル、地図は高さ 60svh で「タップで操作」オーバーレイ（タップするまでページスクロールを奪わない。地図外をタッチすると再ガード）、数字は2列、ベストショットは2列。
+- day: ヒーロー・本文中画像は左右いっぱい、本文 17px / line-height 1.9、記事部分の左右スワイプで前後の日へ、末尾に大きな前日／翌日カード、写真は2列。
+- gallery: 2列、絞り込みチップは横スクロール1行ずつ（高さ 44px）。
+- ライトボックス: 全画面、左右スワイプで前後・下スワイプで閉じる（追従アニメ）、ピンチズーム可（`touch-action: pan-y pinch-zoom`、拡大中はスワイプ無効）、LIVE ボタンは 52px。
+- Live Photo 長押し: `-webkit-touch-callout:none` / `user-select:none` で iOS のコールアウトを抑止。長押し再生後の click は抑止しライトボックスは開かない。
+- `prefers-reduced-motion` 対応。写真枚数はデータ依存でハードコードしない。
 
 ## 構成
 ```
 モロッコ/
-  photos/                 原本（触らない。MP4 はサイトから直接参照）
+  photos/                 原本（触らない。サイトは直接参照しない）
   site/
     index.html day.html gallery.html
-    assets/css/style.css
-    assets/js/common.js lightbox.js map.js index.js day.js gallery.js
+    video/                Live Photo 用の圧縮 mp4（IMG_xxxx.mp4、小文字）
+    assets/css/style.css mobile.css（≤768px のスマホ UI）
+    assets/js/common.js mobile.js lightbox.js map.js index.js day.js gallery.js
     data/photos.js        window.PHOTOS / window.PLACES（自動生成）
     data/story.js         window.STORY（本文・写真の選定）
-    img/thumb/ img/large/ 縮小画像（自動生成。長辺 640 / 2000px）
+    img/thumb/ img/large/ 縮小画像（自動生成。長辺 640px / 1800px・品質80）
     build/build_photos.py 画像の縮小＋photos.js の生成
+    build/exclude.json    除外する写真 {id: "dup of id"}。build_photos.py が読んで photos.js・画像から外す
+    build/live_ids.txt    採用写真のうち Live Photo の id 一覧（動画変換用）
+    build/dupe_cluster.py 重複候補の抽出（dupe_sheets/ に確認用シート）
     build/sheets/         日別コンタクトシート（写真選びに使う）
     build/gen.js ほか     story.js を生成するスクリプトと本文の原稿
 ```

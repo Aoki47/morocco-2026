@@ -130,6 +130,7 @@
   if (days[idx + 1]) nav.appendChild(navCard(days[idx + 1], 'next')); else nav.appendChild(C.el('a', { class: 'dn next end', href: 'index.html', html: '<div class="dn-b"><div class="kicker">THE END →</div><div class="dn-t">トップへ戻る</div></div>' }));
   app.appendChild(nav);
 
+  if (C.mobileDay) C.mobileDay(day, days, idx, art);
   C.reveal(document);
   if (mapEl) { try { C.dayMap(mapEl, day, photos); } catch (e) { if (window.console) console.error(e); } }
 })();

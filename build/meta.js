@@ -38,5 +38,5 @@ module.exports = {
  {date:"2026-11-09",photoDates:[],route:"日本着",places:["narita"],highlights:["帰国","エピローグ"]}
  ],
  heroImage:"IMG_6494",
- bestShots:["IMG_6494","IMG_6520","IMG_6523","IMG_6334","IMG_6465","IMG_6405","IMG_6396","IMG_6563","IMG_6647","IMG_6698","IMG_6732","IMG_6741","IMG_6790","IMG_6930","IMG_6941","IMG_6903","IMG_6667","IMG_6253"]
+ bestShots:["IMG_6494","IMG_6520","IMG_6523","IMG_6334","IMG_6465","IMG_6405","IMG_6396","IMG_6564","IMG_6647","IMG_6698","IMG_6732","IMG_6742","IMG_6790","IMG_6930","IMG_6941","IMG_6903","IMG_6667","IMG_6254"]
 };

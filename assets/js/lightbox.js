@@ -22,14 +22,34 @@
     C.$('.lb-next', root).addEventListener('click', function () { go(1); });
     liveBtn.addEventListener('click', function () { var p = list[idx]; if (p && p.live) C.playLive(stage, p.id); });
     stage.addEventListener('click', function (e) { if (e.target === stage) close(); });
-    var sx = 0, sy = 0, t0 = 0;
-    stage.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; t0 = Date.now(); }, { passive: true });
-    stage.addEventListener('touchend', function (e) {
-      var t = e.changedTouches[0]; if (!t) return;
-      var dx = t.clientX - sx, dy = t.clientY - sy;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3 && Date.now() - t0 < 700) go(dx < 0 ? 1 : -1);
-      else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) close();
+    /* touch: swipe left/right = prev/next, swipe down = close, pinch-zoom left to the browser */
+    var g = null, bgEl = C.$('.lb-bg', root);
+    function vscale() { return window.visualViewport ? window.visualViewport.scale : 1; }
+    function settle() {
+      img.style.transition = 'transform .22s ease, filter .3s'; img.style.transform = ''; bgEl.style.opacity = '';
+    }
+    stage.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1 || vscale() > 1.02) { g = null; return; }
+      g = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), axis: null };
+      img.style.transition = 'filter .3s';
     }, { passive: true });
+    stage.addEventListener('touchmove', function (e) {
+      if (!g) return;
+      if (e.touches.length !== 1 || vscale() > 1.02) { g = null; settle(); return; }
+      var dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y;
+      if (!g.axis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (g.axis === 'x') img.style.transform = 'translateX(' + (dx * 0.55) + 'px)';
+      else if (g.axis === 'y' && dy > 0) { img.style.transform = 'translateY(' + dy + 'px) scale(' + Math.max(0.75, 1 - dy / 1200) + ')'; bgEl.style.opacity = Math.max(0.2, 1 - dy / 420); }
+    }, { passive: true });
+    stage.addEventListener('touchend', function (e) {
+      var t = e.changedTouches[0], q = g; g = null;
+      if (!q || !t) { if (!q) settle(); return; }
+      var dx = t.clientX - q.x, dy = t.clientY - q.y;
+      if (q.axis === 'x' && Math.abs(dx) > 50 && Date.now() - q.t < 800) { img.style.transition = 'none'; img.style.transform = ''; bgEl.style.opacity = ''; go(dx < 0 ? 1 : -1); }
+      else if (q.axis === 'y' && dy > 100) { settle(); close(); }
+      else settle();
+    }, { passive: true });
+    stage.addEventListener('touchcancel', function () { g = null; settle(); }, { passive: true });
     document.addEventListener('keydown', function (e) {
       if (!isOpen) return;
       if (e.key === 'Escape') close();
