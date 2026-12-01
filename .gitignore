@@ -1,0 +1,5 @@
+build/sheets/
+__pycache__/
+*.pyc
+.claude/
+Thumbs.db
