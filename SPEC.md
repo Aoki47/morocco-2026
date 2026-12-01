@@ -56,3 +56,16 @@
 ## 外部依存
 - Leaflet 1.9（unpkg）、Esri のタイル（地図 World_Topo_Map と 衛星写真 World_Imagery。右上のボタンで切り替え）、Google Fonts。地図とフォントの表示にはネット接続が必要。
 - OpenStreetMap 公式のタイルは file:// から開くと 403（Access blocked）になるため使わない。
+
+## v3 実験版（`v3/`）
+- 公開URL: https://aoki47.github.io/morocco-2026/v3/ （通常版の URL とファイルはそのまま）
+- 文体を切り替えると、章立て・写真の選び方・レイアウト・配色がまるごと入れ替わる「編集版」方式。
+  - 面白おかしい: 事件簿ランキング（ポップな雑誌風）
+  - シリアス: テーマ別ドキュメンタリー
+  - 旅行記風: 日付順ガイド（地図・タイムライン・Tips・費用）
+  - 沢木耕太郎風: 縦書きエッセイ（写真少なめ・色を落とす）
+  - ハードボイルド: モノクロの事件ファイル
+  - 関西弁: 漫才チャット
+- 写真・動画・photos.js は v2 と共有（`../img` `../video` `../data/photos.js`）。
+- データ形式は `v3/SCHEMA.md`、構成は `v3/README.md`。編集版は `v3/data/ed_<key>.js` に1ファイルずつ。
+- 文体の保存キーは `moroccoV3Tone`（デフォルトは funny）。
